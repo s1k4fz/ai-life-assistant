@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI日程助理 - 欢迎</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            background: #f5f9ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            width: 1000px;
+            height: 600px;
+            display: flex;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            background: white;
+        }
+
+        .branding {
+            width: 50%;
+            position: relative;
+            overflow: hidden;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #f0f7ff;
+            color: #333;
+        }
+
+        .assistant-label {
+            color: #4c8bf5;
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .headline {
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .subheadline {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #e6f0ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .feature-text {
+            font-size: 15px;
+            color: #555;
+        }
+
+        .login-area {
+            width: 50%;
+            background: white;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-header {
+            margin-bottom: 40px;
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4c8bf5;
+            box-shadow: 0 0 0 3px rgba(76, 139, 245, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: #bbb;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-wrapper input {
+            margin-right: 8px;
+            width: 16px;
+            height: 16px;
+            accent-color: #4c8bf5;
+        }
+
+        .checkbox-wrapper label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .forgot-password {
+            font-size: 14px;
+            color: #4c8bf5;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #4c8bf5;
+            color: white;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+
+        .btn-login:hover {
+            background: #3d7ae4;
+        }
+
+        .btn-login:active {
+            transform: translateY(1px);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #ccc;
+            font-size: 14px;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #eee;
+        }
+        
+        .divider::before {
+            margin-right: 10px;
+        }
+        
+        .divider::after {
+            margin-left: 10px;
+        }
+
+        .signup-prompt {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .signup-link {
+            color: #4c8bf5;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .signup-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 触发动画的类 */
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+            opacity: 0;
+        }
+
+        .slide-up {
+            animation: slideUp 0.8s ease forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .container {
+                width: 90%;
+                height: auto;
+                flex-direction: column;
+            }
+
+            .branding,
+            .login-area {
+                width: 100%;
+                padding: 30px;
+            }
+
+            .branding {
+                padding-bottom: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 品牌展示区 -->
+        <div class="branding">
+            <div class="assistant-label fade-in">AI assistant</div>
+            <h1 class="headline fade-in" style="animation-delay: 0.2s;">个性化智能<br>日程助理</h1>
+            <p class="subheadline fade-in" style="animation-delay: 0.3s;">通过人工智能分析，为您打造专属日程规划，提升每一天的效率与品质。</p>
+            
+            <div class="feature-list">
+                <div class="feature fade-in" style="animation-delay: 0.4s;">
+                    <div class="feature-check">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 16.2L4.8 12L3.4 13.4L9 19L21 7L19.6 5.6L9 16.2Z" fill="#4c8bf5"/>
+                        </svg>
+                    </div>
+                    <div class="feature-text">智能分析您的工作与学习习惯</div>
+                </div>
+                <div class="feature fade-in" style="animation-delay: 0.5s;">
+                    <div class="feature-check">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 16.2L4.8 12L3.4 13.4L9 19L21 7L19.6 5.6L9 16.2Z" fill="#4c8bf5"/>
+                        </svg>
+                    </div>
+                    <div class="feature-text">个性化时间管理建议</div>
+                </div>
+                <div class="feature fade-in" style="animation-delay: 0.6s;">
+                    <div class="feature-check">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 16.2L4.8 12L3.4 13.4L9 19L21 7L19.6 5.6L9 16.2Z" fill="#4c8bf5"/>
+                        </svg>
+                    </div>
+                    <div class="feature-text">全方位记录生活与工作</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 登录区域 -->
+        <div class="login-area">
+            <div class="login-header slide-up">
+                <h2 class="login-title">欢迎回来</h2>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group slide-up" style="animation-delay: 0.2s;">
+                    <label class="form-label" for="username">用户名</label>
+                    <input type="email" id="username" class="form-control" placeholder="请输入您的用户名/邮箱" required>
+                </div>
+
+                <div class="form-group slide-up" style="animation-delay: 0.3s;">
+                    <label class="form-label" for="password">密码</label>
+                    <input type="password" id="password" class="form-control" placeholder="请输入您的密码" required>
+                </div>
+
+                <div class="form-options slide-up" style="animation-delay: 0.4s;">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="remember" checked>
+                        <label for="remember">记住我</label>
+                    </div>
+                    <a href="#" class="forgot-password">忘记密码？</a>
+                </div>
+
+                <button type="submit" class="btn-login slide-up" style="animation-delay: 0.5s;">登录</button>
+                
+                <div class="divider slide-up" style="animation-delay: 0.6s;">或</div>
+                
+                <div class="signup-prompt slide-up" style="animation-delay: 0.7s;">
+                    还没有账号？<a href="#" class="signup-link">立即注册</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 表单提交
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 模拟登录过程
+            const loginBtn = document.querySelector('.btn-login');
+            const originalText = loginBtn.textContent;
+            
+            loginBtn.textContent = '登录中...';
+            loginBtn.disabled = true;
+            
+            setTimeout(function() {
+                // 这里应该有实际的登录逻辑
+                // 成功后跳转到主页
+                window.location.href = 'dashboard.html';
+            }, 1500);
+        });
+
+        // 输入框焦点效果
+        const inputs = document.querySelectorAll('.form-control');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.classList.remove('focused');
+            });
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天气卡片</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #333;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        .weather-card {
+            width: 210.4px;
+            height: 231.5px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+            color: white;
+            text-align: left;
+            background-color: transparent;
+        }
+
+        .card-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            transition: background 0.5s ease;
+        }
+
+        /* 晴天背景 */
+        .card-background.sunny {
+            background: linear-gradient(to bottom, #4da0ff, #1e90ff);
+            overflow: hidden;
+        }
+
+        .sunny .sun {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 50px;
+            height: 50px;
+            background: #ffeb3b;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #ffeb3b;
+            animation: sun-pulse 2s infinite alternate;
+        }
+
+        @keyframes sun-pulse {
+            from { transform: scale(1); box-shadow: 0 0 20px #ffeb3b; }
+            to { transform: scale(1.1); box-shadow: 0 0 30px #ffeb3b; }
+        }
+
+        /* 雨天背景 */
+        .card-background.rainy {
+            background: #2c3e50;
+            overflow: hidden;
+        }
+
+        .rainy .rain-drop {
+            position: absolute;
+            width: 2px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 0 0 5px 5px;
+            animation: rain-fall linear infinite;
+        }
+
+        @keyframes rain-fall {
+            from { transform: translateY(0px); opacity: 0.6; }
+            to { transform: translateY(250px); opacity: 0; }
+        }
+
+        /* 多云背景 */
+        .card-background.cloudy {
+            background: linear-gradient(to bottom, #5c6bc0, #3949ab);
+            overflow: hidden;
+        }
+
+        .cloudy .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.8;
+            animation: cloud-drift linear infinite;
+        }
+
+        @keyframes cloud-drift {
+            from { transform: translateX(-100px); }
+            to { transform: translateX(300px); }
+        }
+
+        /* 雪天背景 */
+        .card-background.snowy {
+            background: #2c3e50;
+            overflow: hidden;
+        }
+
+        .snowy .snowflake {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.9;
+            animation: snow-fall linear infinite;
+        }
+
+        @keyframes snow-fall {
+            0% { 
+                transform: translateY(0px) translateX(0px); 
+                opacity: 0.8; 
+            }
+            100% { 
+                transform: translateY(250px) translateX(20px); 
+                opacity: 0.3; 
+            }
+        }
+
+        /* 雷雨天背景 */
+        .card-background.thunder {
+            background: #2c3e50;
+            overflow: hidden;
+        }
+
+        .thunder .rain-drop {
+            position: absolute;
+            width: 2px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 0 0 5px 5px;
+            animation: rain-fall linear infinite;
+        }
+
+        .thunder .lightning {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0);
+            animation: lightning 7s infinite;
+            opacity: 0;
+        }
+
+        @keyframes lightning {
+            0% { opacity: 0; background: rgba(255, 255, 255, 0); }
+            48% { opacity: 0; background: rgba(255, 255, 255, 0); }
+            49% { opacity: 0.7; background: rgba(255, 255, 255, 0.2); }
+            50% { opacity: 0; background: rgba(255, 255, 255, 0); }
+            51% { opacity: 0.5; background: rgba(255, 255, 255, 0.1); }
+            52% { opacity: 0; background: rgba(255, 255, 255, 0); }
+            100% { opacity: 0; background: rgba(255, 255, 255, 0); }
+        }
+
+        /* 沙尘暴背景 */
+        .card-background.sandstorm {
+            background: linear-gradient(to bottom, #d2b48c, #b8860b);
+            overflow: hidden;
+        }
+
+        .sandstorm .sand-particle {
+            position: absolute;
+            background: rgba(222, 184, 135, 0.7);
+            border-radius: 2px;
+            animation: sand-drift linear infinite;
+        }
+
+        @keyframes sand-drift {
+            0% { 
+                transform: translate(-10px, 0px); 
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.7;
+            }
+            100% { 
+                transform: translate(220px, 10px); 
+                opacity: 0.3;
+            }
+        }
+
+        /* 雾天背景 */
+        .card-background.foggy {
+            background: linear-gradient(to bottom, #b0bec5, #78909c);
+            overflow: hidden;
+        }
+
+        .foggy .fog-cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50px;
+            filter: blur(15px);
+            animation: fog-move linear infinite;
+        }
+
+        @keyframes fog-move {
+            0% { 
+                transform: translateX(-50px);
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.5;
+            }
+            100% { 
+                transform: translateX(250px);
+                opacity: 0.3;
+            }
+        }
+
+        /* 冰雹背景 */
+        .card-background.hail {
+            background: #2c3e50;
+            overflow: hidden;
+        }
+
+        .hail .hail-stone {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            animation: hail-fall linear infinite;
+        }
+
+        @keyframes hail-fall {
+            0% { 
+                transform: translateY(-10px); 
+                opacity: 0.9;
+            }
+            100% { 
+                transform: translateY(240px); 
+                opacity: 0.7;
+            }
+        }
+
+        /* 阴天背景 */
+        .card-background.overcast {
+            background: #2c3e50;
+            overflow: hidden;
+        }
+
+        .overcast .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50px;
+            opacity: 0.8;
+            animation: overcast-cloud-drift linear infinite;
+        }
+
+        .overcast .cloud-dark {
+            position: absolute;
+            background: rgba(66, 66, 66, 0.5);
+            border-radius: 50px;
+            opacity: 0.7;
+            animation: overcast-cloud-drift linear infinite;
+        }
+
+        @keyframes overcast-cloud-drift {
+            from { transform: translateX(-100px); }
+            to { transform: translateX(300px); }
+        }
+
+        .weather-info {
+            padding: 0;
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            z-index: 2;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .time-section {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            text-align: right;
+        }
+
+        .time {
+            font-size: 42px;
+            font-weight: bold;
+            line-height: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-end;
+        }
+
+        .date {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .weather-section {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+        }
+
+        .weather-icon {
+            font-size: 42px;
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+        }
+
+        .weather-details {
+            float: left;
+        }
+
+        .temperature {
+            font-size: 32px;
+            font-weight: bold;
+            line-height: 1.2;
+            margin-bottom: 0px;
+        }
+
+        .weather-desc {
+            font-size: 18px;
+            font-weight: 500;
+            margin-top: 0;
+            margin-left: 2px;
+        }
+
+        .location {
+            font-size: 12px;
+            opacity: 0.9;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-top: 6px;
+            display: inline-block;
+        }
+
+        .card-bg-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 50%);
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="weather-card">
+        <div class="card-background" id="card-bg"></div>
+        <div class="card-bg-overlay"></div>
+        <div class="weather-info">
+            <div class="time-section">
+                <div class="time">
+                    <span id="current-time">00:00</span>
+                </div>
+                <div class="date" id="current-date">--月--日 --</div>
+                <div class="location">--</div>
+            </div>
+            
+            <div class="weather-section">
+                <div class="weather-details">
+                    <div class="temperature" id="temperature">--</div>
+                    <div class="weather-desc" id="weather-desc">--</div>
+                </div>
+            </div>
+            <div class="weather-icon" id="weather-icon">--</div>
+        </div>
+    </div>
+
+    <script>
+        // 更新时间
+        function updateTime() {
+            const now = new Date();
+            const timeElem = document.getElementById('current-time');
+            const dateElem = document.getElementById('current-date');
+            
+            // 格式化时间
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            timeElem.textContent = `${hours}:${minutes}`;
+            
+            // 格式化日期
+            const year = now.getFullYear();
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const day = now.getDate().toString().padStart(2, '0');
+            
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const weekday = weekdays[now.getDay()];
+            
+            dateElem.textContent = `${month}月${day}日 ${weekday}`;
+        }
+        
+        // 获取天气API数据
+        async function fetchWeather() {
+            try {
+                // 请在此处填入你自己的 tianqiapi 凭据后再使用此原型页
+                const response = await fetch('http://gfeljm.tianqiapi.com/api?unescape=1&version=v63&appid=YOUR_APPID_HERE&appsecret=YOUR_APPSECRET_HERE');
+                if (!response.ok) {
+                    throw new Error('网络请求失败');
+                }
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('获取天气数据失败:', error);
+                return null;
+            }
+        }
+        
+        // API的wea_img值映射到我们的天气类型
+        function mapWeatherType(weaImg) {
+            const weatherMap = {
+                'qing': 'sunny',    // 晴天
+                'yu': 'rainy',      // 雨天
+                'yun': 'cloudy',    // 多云
+                'xue': 'snowy',     // 雪天
+                'lei': 'thunder',   // 雷雨
+                'shachen': 'sandstorm', // 沙尘暴
+                'wu': 'foggy',      // 雾天
+                'bingbao': 'hail',  // 冰雹
+                'yin': 'overcast'   // 阴天
+            };
+            
+            return weatherMap[weaImg] || 'cloudy'; // 默认为多云
+        }
+        
+        // 获取天气描述
+        function getWeatherDesc(weaImg) {
+            const weatherDescMap = {
+                'qing': '晴天',
+                'yu': '雨天',
+                'yun': '多云',
+                'xue': '雪天',
+                'lei': '雷雨',
+                'shachen': '沙尘暴',
+                'wu': '雾天',
+                'bingbao': '冰雹',
+                'yin': '阴天'
+            };
+            
+            return weatherDescMap[weaImg] || '多云';
+        }
+        
+        // 获取天气图标
+        function getWeatherIcon(weaImg) {
+            const weatherIconMap = {
+                'qing': '☀️',
+                'yu': '🌧️',
+                'yun': '☁️',
+                'xue': '❄️',
+                'lei': '⛈️',
+                'shachen': '🌪️',
+                'wu': '🌫️',
+                'bingbao': '🧊',
+                'yin': '☁️'
+            };
+            
+            return weatherIconMap[weaImg] || '☁️';
+        }
+        
+        // 设置天气
+        async function setWeather() {
+            // 设置初始加载状态背景
+            const bgElem = document.getElementById('card-bg');
+            bgElem.className = 'card-background';
+            while (bgElem.firstChild) {
+                bgElem.removeChild(bgElem.firstChild);
+            }
+            
+            const weatherData = await fetchWeather();
+            
+            if (!weatherData) {
+                // 如果API请求失败，依然显示占位符
+                document.getElementById('temperature').textContent = `--`;
+                document.getElementById('weather-desc').textContent = '--';
+                document.getElementById('weather-icon').textContent = '--';
+                document.querySelector('.location').textContent = '--';
+                return;
+            }
+            
+            // 获取城市名称
+            const city = weatherData.city || '--';
+            
+            // 获取天气类型
+            const weaImg = weatherData.wea_img;
+            const weatherType = mapWeatherType(weaImg);
+            const weatherDesc = weatherData.wea || getWeatherDesc(weaImg);
+            const weatherIcon = getWeatherIcon(weaImg);
+            
+            // 获取温度
+            const temperature = weatherData.tem || '--';
+            
+            // 处理温度显示
+            let displayTemp = temperature;
+            if (temperature !== '--') {
+                displayTemp = Math.round(parseFloat(temperature)).toString();
+            }
+            
+            // 更新UI
+            document.getElementById('temperature').textContent = `${displayTemp}°C`;
+            document.getElementById('weather-desc').textContent = weatherDesc;
+            document.getElementById('weather-icon').textContent = weatherIcon;
+            document.querySelector('.location').textContent = city;
+            
+            // 设置背景
+            bgElem.className = 'card-background ' + weatherType;
+            
+            // 添加天气动画
+            addWeatherAnimation(weatherType, bgElem);
+        }
+        
+        // 根据天气类型添加动画元素
+        function addWeatherAnimation(weatherType, bgElem) {
+            if (weatherType === 'sunny') {
+                const sun = document.createElement('div');
+                sun.className = 'sun';
+                bgElem.appendChild(sun);
+            } else if (weatherType === 'rainy') {
+                // 添加雨滴
+                for (let i = 0; i < 40; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'rain-drop';
+                    drop.style.left = `${Math.random() * 100}%`;
+                    drop.style.animationDuration = `${Math.random() * 1 + 0.5}s`;
+                    drop.style.animationDelay = `${Math.random() * 0.5}s`;
+                    bgElem.appendChild(drop);
+                }
+            } else if (weatherType === 'cloudy') {
+                // 添加云朵
+                for (let i = 0; i < 3; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    cloud.style.top = `${20 + i * 30}px`;
+                    cloud.style.width = `${50 + Math.random() * 50}px`;
+                    cloud.style.height = `${30 + Math.random() * 20}px`;
+                    const duration = 10 + Math.random() * 20;
+                    cloud.style.animationDuration = `${duration}s`;
+                    cloud.style.animationDelay = `-${Math.random() * duration}s`;
+                    bgElem.appendChild(cloud);
+                }
+            } else if (weatherType === 'snowy') {
+                // 添加雪花
+                for (let i = 0; i < 60; i++) {
+                    const snowflake = document.createElement('div');
+                    snowflake.className = 'snowflake';
+                    snowflake.style.left = `${Math.random() * 100}%`;
+                    // 随机雪花大小
+                    const size = Math.random() * 5 + 2;
+                    snowflake.style.width = `${size}px`;
+                    snowflake.style.height = `${size}px`;
+                    // 雪花下落速度比雨慢
+                    snowflake.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                    snowflake.style.animationDelay = `${Math.random() * 0.5}s`;
+                    bgElem.appendChild(snowflake);
+                }
+            } else if (weatherType === 'thunder') {
+                // 添加雨滴
+                for (let i = 0; i < 40; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'rain-drop';
+                    drop.style.left = `${Math.random() * 100}%`;
+                    drop.style.animationDuration = `${Math.random() * 1 + 0.5}s`;
+                    drop.style.animationDelay = `${Math.random() * 0.5}s`;
+                    bgElem.appendChild(drop);
+                }
+                
+                // 添加闪电效果
+                const lightning = document.createElement('div');
+                lightning.className = 'lightning';
+                bgElem.appendChild(lightning);
+            } else if (weatherType === 'sandstorm') {
+                // 添加沙尘粒子
+                for (let i = 0; i < 70; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'sand-particle';
+                    particle.style.top = `${Math.random() * 100}%`;
+                    particle.style.left = `${Math.random() * 50}%`;  // 从左侧开始
+                    
+                    // 随机沙尘粒子大小
+                    const size = Math.random() * 3 + 1;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    
+                    // 沙尘飘动速度和方向
+                    particle.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                    particle.style.animationDelay = `-${Math.random() * 2}s`;
+                    
+                    bgElem.appendChild(particle);
+                }
+            } else if (weatherType === 'foggy') {
+                // 添加雾气
+                for (let i = 0; i < 8; i++) {
+                    const fogCloud = document.createElement('div');
+                    fogCloud.className = 'fog-cloud';
+                    
+                    // 雾气位置和大小
+                    fogCloud.style.top = `${i * 15 + Math.random() * 10}%`;
+                    fogCloud.style.width = `${80 + Math.random() * 50}px`;
+                    fogCloud.style.height = `${30 + Math.random() * 20}px`;
+                    
+                    // 雾气移动
+                    const duration = 20 + Math.random() * 30;
+                    fogCloud.style.animationDuration = `${duration}s`;
+                    fogCloud.style.animationDelay = `-${Math.random() * duration}s`;
+                    
+                    bgElem.appendChild(fogCloud);
+                }
+            } else if (weatherType === 'hail') {
+                // 添加冰雹
+                for (let i = 0; i < 30; i++) {
+                    const hailStone = document.createElement('div');
+                    hailStone.className = 'hail-stone';
+                    hailStone.style.left = `${Math.random() * 100}%`;
+                    
+                    // 冰雹大小（比雪花大）
+                    const size = Math.random() * 5 + 3;
+                    hailStone.style.width = `${size}px`;
+                    hailStone.style.height = `${size}px`;
+                    
+                    // 冰雹下落速度（比雨滴更快）
+                    hailStone.style.animationDuration = `${Math.random() * 0.5 + 0.3}s`;
+                    hailStone.style.animationDelay = `${Math.random() * 0.3}s`;
+                    
+                    bgElem.appendChild(hailStone);
+                }
+                
+                // 添加一些雨滴
+                for (let i = 0; i < 20; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'rain-drop';
+                    drop.style.left = `${Math.random() * 100}%`;
+                    drop.style.animationDuration = `${Math.random() * 1 + 0.5}s`;
+                    drop.style.animationDelay = `${Math.random() * 0.5}s`;
+                    bgElem.appendChild(drop);
+                }
+            } else if (weatherType === 'overcast') {
+                // 添加多层灰色云层
+                // 首先添加一些深色云层
+                for (let i = 0; i < 4; i++) {
+                    const darkCloud = document.createElement('div');
+                    darkCloud.className = 'cloud-dark';
+                    darkCloud.style.top = `${10 + i * 25}px`;
+                    darkCloud.style.width = `${100 + Math.random() * 80}px`;
+                    darkCloud.style.height = `${40 + Math.random() * 30}px`;
+                    const duration = 35 + Math.random() * 40;
+                    darkCloud.style.animationDuration = `${duration}s`;
+                    darkCloud.style.animationDelay = `-${Math.random() * duration}s`;
+                    bgElem.appendChild(darkCloud);
+                }
+                
+                // 然后添加一些浅色云层
+                for (let i = 0; i < 5; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    cloud.style.top = `${15 + i * 40}px`;
+                    cloud.style.width = `${80 + Math.random() * 60}px`;
+                    cloud.style.height = `${25 + Math.random() * 20}px`;
+                    const duration = 25 + Math.random() * 30;
+                    cloud.style.animationDuration = `${duration}s`;
+                    cloud.style.animationDelay = `-${Math.random() * duration}s`;
+                    bgElem.appendChild(cloud);
+                }
+            }
+        }
+        
+        // 初始化
+        updateTime();
+        
+        // 立即调用获取天气
+        setWeather();
+        
+        // 定时更新
+        setInterval(updateTime, 1000); // 每秒更新一次时间
+        setInterval(setWeather, 300000); // 每5分钟更新一次天气
+    </script>
+</body>
+</html> 

@@ -1,0 +1,83 @@
+{
+  "name": "ai-schedule-assistant",
+  "version": "0.1.0",
+  "description": "个性化个人AI日程助理系统",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "cross-env NODE_ENV=development DISABLE_ESLINT_PLUGIN=true concurrently \"npm run serve\" \"wait-on http://localhost:8080 && electron .\"",
+    "serve": "vue-cli-service serve --no-lint",
+    "build": "vue-cli-service build --no-lint && electron-builder",
+    "lint": "vue-cli-service lint",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "axios": "^0.27.2",
+    "body-parser": "^2.2.0",
+    "chart.js": "^3.9.1",
+    "core-js": "^3.25.0",
+    "cors": "^2.8.5",
+    "cropperjs": "^1.5.13",
+    "date-fns": "^2.30.0",
+    "electron-store": "^8.2.0",
+    "express": "^5.1.0",
+    "framer-motion": "^7.2.1",
+    "fullcalendar": "^5.11.3",
+    "knex": "^3.1.0",
+    "sequelize": "^6.37.7",
+    "sequelize-cli": "^6.6.2",
+    "sortablejs": "^1.15.6",
+    "tailwindcss": "^3.1.8",
+    "timers-browserify": "^2.0.12",
+    "tty-browserify": "^0.0.1",
+    "url": "^0.11.4",
+    "uuid": "^11.1.0",
+    "vue": "^3.2.37",
+    "vue-advanced-cropper": "^2.8.9",
+    "vue-chartjs": "^4.1.2",
+    "vue-router": "^4.1.5",
+    "vuex": "^4.0.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.18.0",
+    "@babel/eslint-parser": "^7.18.0",
+    "@types/uuid": "^10.0.0",
+    "@vue/cli-plugin-babel": "~5.0.8",
+    "@vue/cli-plugin-eslint": "~5.0.8",
+    "@vue/cli-plugin-router": "~5.0.8",
+    "@vue/cli-plugin-vuex": "~5.0.8",
+    "@vue/cli-service": "~5.0.8",
+    "@vue/compiler-sfc": "^3.2.37",
+    "assert": "^2.1.0",
+    "autoprefixer": "^10.4.8",
+    "buffer": "^6.0.3",
+    "concurrently": "^7.4.0",
+    "cross-env": "^7.0.3",
+    "crypto-browserify": "^3.12.1",
+    "electron": "^20.1.1",
+    "electron-builder": "^23.3.3",
+    "electron-rebuild": "^3.2.9",
+    "eslint": "^7.32.0",
+    "eslint-plugin-vue": "^9.4.0",
+    "os-browserify": "^0.3.0",
+    "path-browserify": "^1.0.1",
+    "pg-hstore": "^2.3.4",
+    "postcss": "^8.4.16",
+    "stream-browserify": "^3.0.0",
+    "util": "^0.12.5",
+    "wait-on": "^6.0.1"
+  },
+  "author": "",
+  "license": "CC-BY-NC-SA-4.0",
+  "build": {
+    "appId": "com.aischedule.app",
+    "productName": "AI日程助理",
+    "directories": {
+      "output": "dist_electron"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    }
+  }
+}

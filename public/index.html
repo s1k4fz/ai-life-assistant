@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <link rel="icon" href="<%= BASE_URL %>favicon.ico">
+  <title>AI日程助理</title>
+  <!-- 添加图标字体库 -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
+  <!-- 添加Material Icons Round字体 -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <!-- 添加SortableJS库 -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: transparent !important; /* 强制透明背景 */
+      overflow: hidden;
+      border: none !important;
+    }
+    
+    #app {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: transparent !important; /* 强制确保app背景也是透明的 */
+      border: none !important;
+    }
+    
+    /* 隐藏错误覆盖层 */
+    .Vue-Toastification__container {
+      display: none !important;
+    }
+    
+    /* 隐藏其他错误弹出层 */
+    .error-overlay, 
+    .error-container,
+    .webpack-error,
+    .dev-server-error {
+      display: none !important;
+    }
+  </style>
+  <!-- 阻止右键菜单 -->
+  <script>
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      return false;
+    });
+    
+    // 阻止和关闭错误覆盖层
+    window.addEventListener('load', () => {
+      // 移除所有错误覆盖层
+      const removeErrorOverlays = () => {
+        const overlays = document.querySelectorAll('.error-overlay, .webpack-error, .Vue-Toastification__container');
+        overlays.forEach(el => {
+          if (el && el.parentNode) {
+            el.parentNode.removeChild(el);
+          }
+        });
+      };
+      
+      // 立即执行一次
+      removeErrorOverlays();
+      
+      // 每秒执行一次，确保所有动态添加的错误层都被移除
+      setInterval(removeErrorOverlays, 1000);
+      
+      // 确保body和html也是透明的
+      document.body.style.backgroundColor = 'transparent';
+      document.documentElement.style.backgroundColor = 'transparent';
+    });
+  </script>
+</head>
+<body>
+  <noscript>
+    <strong>很抱歉，AI日程助理需要启用JavaScript才能正常工作。请启用后再试。</strong>
+  </noscript>
+  <div id="app"></div>
+  <!-- built files will be auto injected -->
+</body>
+</html> 

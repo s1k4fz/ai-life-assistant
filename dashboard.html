@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI日程助理 - 仪表盘</title>
+    <!-- 添加Material Icons图标库 -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <!-- 添加SortableJS库 -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+        }
+
+        :root {
+            --primary-color: #584CE4;
+            --primary-light: #7A70F0;
+            --text-color: #333;
+            --text-secondary: #777;
+            --bg-color: #F0F2F5;
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 80px;
+            --card-radius: 16px;
+            --shadow-soft: 0 8px 16px rgba(0, 0, 0, 0.05);
+            --transition-speed: 0.3s;
+            --app-width: 1280px;
+            --app-height: 800px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* 应用卡片容器 */
+        .app-container {
+            width: var(--app-width);
+            height: var(--app-height);
+            background-color: white;
+            border-radius: 24px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 侧边栏样式 */
+        .sidebar {
+            width: var(--sidebar-collapsed-width);
+            background-color: white;
+            height: 100%;
+            border-right: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            position: relative;
+            transition: width var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .sidebar:hover {
+            width: var(--sidebar-width);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 10px;
+            white-space: nowrap;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            background-color: var(--primary-color);
+            opacity: 0.8;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: white;
+            font-size: 24px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-color);
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar:hover .logo-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            white-space: nowrap;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            min-width: 50px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            margin-right: 10px;
+            margin-left: -5px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar:hover .user-info {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-email {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .nav-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0 10px;
+            overflow-y: auto;
+            justify-content: space-evenly;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: var(--text-color);
+            margin-bottom: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(88, 76, 228, 0.05);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            min-width: 24px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-text {
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar:hover .nav-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .bottom-nav {
+            margin-top: auto;
+            padding: 20px 15px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .bottom-nav .nav-item {
+            padding: 14px 20px;
+        }
+        
+        .bottom-nav .nav-icon {
+            margin-left: -5px; /* 向左微调底部图标位置 */
+        }
+
+        .bottom-nav .nav-item:last-child {
+            color: #e74c3c;
+        }
+
+        /* 主内容区样式 */
+        .main-container {
+            flex: 1;
+            padding: 20px 30px;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0 30px 0;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-color);
+            border-radius: 20px;
+            padding: 8px 16px;
+            width: 300px;
+        }
+
+        .search-container input {
+            border: none;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            font-size: 16px;
+            padding: 6px 0;
+        }
+
+        .user-status {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 欢迎区域样式 */
+        .welcome-section {
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .welcome-subtitle {
+            font-size: 20px;
+            color: var(--text-secondary);
+        }
+
+        /* 卡片样式 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background-color: var(--bg-color);
+            backdrop-filter: blur(10px);
+            border-radius: var(--card-radius);
+            padding: 25px;
+            transition: all 0.3s ease;
+            cursor: grab; /* 默认为抓手光标 */
+            position: relative;
+        }
+        
+        .card:active {
+            cursor: grabbing; /* 拖动时的光标 */
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(88, 76, 228, 0.1);
+        }
+        
+        /* 拖拽时的样式 */
+        .card.sortable-ghost {
+            opacity: 0.4;
+            transform: scale(0.95);
+            box-shadow: 0 0 30px rgba(88, 76, 228, 0.25);
+        }
+        
+        .card.sortable-chosen {
+            z-index: 10;
+            box-shadow: 0 15px 30px rgba(88, 76, 228, 0.2);
+        }
+        
+        .card.sortable-drag {
+            opacity: 0.9;
+            transform: scale(1.05) rotate(1deg);
+            box-shadow: 0 20px 40px rgba(88, 76, 228, 0.3);
+        }
+
+        .card-large {
+            grid-column: span 2;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: grab;
+            padding: 5px;
+            margin: -5px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .card-title:active {
+            cursor: grabbing;
+        }
+        
+        /* 卡片标题悬停效果 */
+        .card-title:hover {
+            background-color: rgba(88, 76, 228, 0.03);
+        }
+
+        .card-title .icon {
+            width: 30px;
+            height: 30px;
+            background-color: rgba(88, 76, 228, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+        }
+
+        /* 今日任务卡片 */
+        .task-list {
+            margin-top: 15px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .task-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .task-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid var(--primary-color);
+            margin-right: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .task-check.checked {
+            background-color: var(--primary-color);
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .task-time {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* 日历卡片 */
+        .calendar-widget {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .calendar-day {
+            text-align: center;
+            padding: 8px 0;
+        }
+
+        .day-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .day-number {
+            font-size: 15px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            border-radius: 50%;
+        }
+
+        .day-active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .day-has-event {
+            position: relative;
+        }
+
+        .day-has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+        }
+
+        /* AI建议卡片 */
+        .ai-suggestion {
+            background-color: rgba(88, 76, 228, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .ai-suggestion:last-child {
+            margin-bottom: 0;
+        }
+
+        .ai-icon {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 30px;
+            height: 30px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .ai-content {
+            padding-left: 40px;
+        }
+
+        .ai-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .ai-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* 图表卡片 */
+        .chart-container {
+            height: 160px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            width: 28px;
+            background-color: rgba(88, 76, 228, 0.2);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.8s ease;
+        }
+
+        .chart-value {
+            position: absolute;
+            bottom: -25px;
+            width: 28px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 1300px) {
+            :root {
+                --app-width: 1024px;
+                --app-height: 720px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .card-large {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 1080px) {
+            :root {
+                --app-width: 90vw;
+                --app-height: 80vh;
+            }
+            
+            .sidebar {
+                width: 60px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-large {
+                grid-column: span 1;
+            }
+        }
+
+        /* 动效样式 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-grid .card {
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .dashboard-grid .card:nth-child(1) { animation-delay: 0.1s; }
+        .dashboard-grid .card:nth-child(2) { animation-delay: 0.2s; }
+        .dashboard-grid .card:nth-child(3) { animation-delay: 0.3s; }
+        .dashboard-grid .card:nth-child(4) { animation-delay: 0.4s; }
+        .dashboard-grid .card:nth-child(5) { animation-delay: 0.5s; }
+        
+        /* 定制滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* 移除最后一个导航项的底部边距，避免与底部导航区重叠 */
+        .nav-container .nav-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* 添加动画样式 */
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .rotating {
+            animation: rotate 1s linear infinite;
+        }
+        #hitokoto {
+            transition: opacity 0.5s ease, transform 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        #hitokoto:hover {
+            transform: scale(1.02);
+            color: var(--primary-color);
+            background-color: rgba(88, 76, 228, 0.05);
+            box-shadow: 0 2px 6px rgba(88, 76, 228, 0.08);
+        }
+        #hitokoto:active {
+            transform: scale(0.98);
+            box-shadow: 0 1px 3px rgba(88, 76, 228, 0.1);
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        
+        .hitokoto-content {
+            animation: pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        .hitokoto-content span {
+            animation: pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            animation-delay: 0.8s;
+        }
+
+        /* 贡献图样式 */
+        .contribution-grid {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            height: 160px;
+            margin-bottom: 50px; /* 增加底部空间 */
+        }
+        
+        .month-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding: 0 10px 5px 30px;
+        }
+        
+        .week-labels {
+            position: absolute;
+            left: 5px; /* 微调水平位置 */
+            top: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: calc(100% - 25px);
+            font-size: 12px;
+            color: var(--text-secondary);
+            transition: opacity 0.3s ease;
+            opacity: 0; /* 默认隐藏 */
+        }
+        
+        .contribution-cells {
+            margin-left: 25px;
+            display: grid;
+            grid-template-rows: repeat(7, 1fr);
+            grid-template-columns: repeat(24, 1fr);
+            grid-gap: 3px;
+            height: calc(100% - 20px);
+        }
+        
+        .contribution-cell {
+            border-radius: 2px;
+            background-color: rgba(88, 76, 228, 0.1);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            aspect-ratio: 1/1;
+        }
+        
+        .contribution-cell:hover {
+            transform: scale(1.1);
+        }
+        
+        /* 近期效率一览卡片样式 */
+        .contribution-stats {
+            display: flex;
+            justify-content: space-between; /* 改为两端对齐 */
+            margin-top: 20px;
+            border-top: 1px solid rgba(88, 76, 228, 0.1);
+            padding-top: 20px;
+            padding-left: 40px; /* 增加左侧内边距 */
+            padding-right: 40px; /* 增加右侧内边距 */
+            transition: margin-top 0.3s ease, border-top 0.3s ease;
+        }
+        
+        /* 侧边栏展开时的样式 */
+        .sidebar-expanded .week-labels {
+            opacity: 1;
+        }
+        
+        .sidebar-expanded .contribution-stats {
+            border-top: 1px solid rgba(88, 76, 228, 0.1);
+        }
+        
+        /* 侧边栏收起时的样式 */
+        .sidebar-collapsed .contribution-stats {
+            border-top: none;
+            margin-top: 40px;
+        }
+        
+        .contribution-stat {
+            text-align: center;
+            padding: 0 15px; /* 减小内边距，因为现在已经用space-between分散了 */
+        }
+        
+        .stat-value {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* 所有卡片内的交互内容区域使用默认光标 */
+        .card-title,
+        .task-list,
+        .task-item,
+        .task-check,
+        .ai-suggestion,
+        .calendar-widget,
+        .chart-container,
+        .contribution-grid,
+        .contribution-stats,
+        .ai-content,
+        .card a,
+        .card button,
+        .card input,
+        input, button, a, select, textarea,
+        [role="button"],
+        .day-number,
+        .hitokoto-content,
+        #hitokoto {
+            cursor: default;
+        }
+        
+        /* 可点击元素保持指针光标 */
+        .task-check,
+        .day-number,
+        #hitokoto,
+        .card a,
+        .card button,
+        [role="button"] {
+            cursor: pointer;
+        }
+        
+        /* 移除不需要的样式 */
+        .card-title:hover {
+            background-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <!-- 应用卡片容器 -->
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="material-icons-round">home</i>
+                </div>
+                <div class="logo-text">AI日程助理</div>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-avatar">1</div>
+                <div class="user-info">
+                    <div class="user-name">1</div>
+                    <div class="user-email">user@example.com</div>
+                </div>
+            </div>
+            
+            <div class="nav-container">
+                <div class="nav-item active">
+                    <div class="nav-icon">
+                        <i class="material-icons-round">dashboard</i>
+                    </div>
+                    <div class="nav-text">仪表盘</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">
+                        <i class="material-icons-round">calendar_today</i>
+                    </div>
+                    <div class="nav-text">日程规划</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">
+                        <i class="material-icons-round">note</i>
+                    </div>
+                    <div class="nav-text">备忘录</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">
+                        <i class="material-icons-round">people</i>
+                    </div>
+                    <div class="nav-text">联系人</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">
+                        <i class="material-icons-round">chat</i>
+                    </div>
+                    <div class="nav-text">聊天分析</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">
+                        <i class="material-icons-round">smart_toy</i>
+                    </div>
+                    <div class="nav-text">AI助手</div>
+                </div>
+            </div>
+            
+            <div class="bottom-nav">
+                <div class="nav-item">
+                    <div class="nav-icon">
+                        <i class="material-icons-round">settings</i>
+                    </div>
+                    <div class="nav-text">设置</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">
+                        <i class="material-icons-round">logout</i>
+                    </div>
+                    <div class="nav-text">退出</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="main-container">
+            <div class="header">
+                <div class="page-title">仪表盘</div>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <div class="search-container">
+                        <input type="text" placeholder="搜索">
+                    </div>
+                    <div class="user-status">1</div>
+                </div>
+            </div>
+            
+            <div class="welcome-section">
+                <div class="welcome-title" id="greetingText">早上好，用户</div>
+                <div class="welcome-subtitle" id="hitokoto">每一天都是新的开始</div>
+            </div>
+            
+            <div class="dashboard-grid" id="dashboardGrid">
+                <!-- 今日任务卡片 -->
+                <div class="card card-large">
+                    <div class="card-title">
+                        <span>今日任务</span>
+                        <div class="icon">
+                            <i class="material-icons-round">check_circle</i>
+                        </div>
+                    </div>
+                    <div class="task-list">
+                        <div class="task-item">
+                            <div class="task-check checked"></div>
+                            <div class="task-content">
+                                <div class="task-title">完成产品设计稿</div>
+                                <div class="task-time">09:00 - 11:00</div>
+                            </div>
+                        </div>
+                        <div class="task-item">
+                            <div class="task-check"></div>
+                            <div class="task-content">
+                                <div class="task-title">团队周会</div>
+                                <div class="task-time">14:00 - 15:00</div>
+                            </div>
+                        </div>
+                        <div class="task-item">
+                            <div class="task-check"></div>
+                            <div class="task-content">
+                                <div class="task-title">预约健身房</div>
+                                <div class="task-time">18:30 - 20:00</div>
+                            </div>
+                        </div>
+                        <div class="task-item">
+                            <div class="task-check"></div>
+                            <div class="task-content">
+                                <div class="task-title">准备明天的演讲</div>
+                                <div class="task-time">21:00 - 22:30</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI建议卡片 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>AI智能建议</span>
+                        <div class="icon">
+                            <i class="material-icons-round">lightbulb</i>
+                        </div>
+                    </div>
+                    <div class="ai-suggestion">
+                        <div class="ai-icon">AI</div>
+                        <div class="ai-content">
+                            <div class="ai-title">优化时间安排</div>
+                            <div class="ai-text">根据您的工作习惯分析，建议将高专注度任务安排在上午9点至11点，提升工作效率。</div>
+                        </div>
+                    </div>
+                    <div class="ai-suggestion">
+                        <div class="ai-icon">AI</div>
+                        <div class="ai-content">
+                            <div class="ai-title">即将到期提醒</div>
+                            <div class="ai-text">您有一个"季度报告"任务将在明天到期，建议今天预留时间完成。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 本周概览卡片 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>本周概览</span>
+                        <div class="icon">
+                            <i class="material-icons-round">bar_chart</i>
+                        </div>
+                    </div>
+                    <div class="calendar-widget">
+                        <div class="calendar-day">
+                            <div class="day-name">一</div>
+                            <div class="day-number">12</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-name">二</div>
+                            <div class="day-number day-has-event">13</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-name">三</div>
+                            <div class="day-number">14</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-name">四</div>
+                            <div class="day-number day-active">15</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-name">五</div>
+                            <div class="day-number day-has-event">16</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-name">六</div>
+                            <div class="day-number">17</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-name">日</div>
+                            <div class="day-number">18</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; font-size: 14px; color: var(--text-secondary);">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>已完成任务</span>
+                            <span>8/12</span>
+                        </div>
+                        <div style="height: 6px; background-color: rgba(88, 76, 228, 0.1); border-radius: 3px;">
+                            <div style="width: 66%; height: 100%; background-color: var(--primary-color); border-radius: 3px;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 效率分析卡片 -->
+                <div class="card card-large">
+                    <div class="card-title">
+                        <span>本周效率分析</span>
+                        <div class="icon">
+                            <i class="material-icons-round">trending_up</i>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart-bar" style="left: 12px; height: 70%; background-color: rgba(88, 76, 228, 0.7);"></div>
+                        <div class="chart-value" style="left: 12px;">周一</div>
+                        
+                        <div class="chart-bar" style="left: 72px; height: 90%;"></div>
+                        <div class="chart-value" style="left: 72px;">周二</div>
+                        
+                        <div class="chart-bar" style="left: 132px; height: 65%;"></div>
+                        <div class="chart-value" style="left: 132px;">周三</div>
+                        
+                        <div class="chart-bar" style="left: 192px; height: 80%; background-color: rgba(88, 76, 228, 0.7);"></div>
+                        <div class="chart-value" style="left: 192px;">周四</div>
+                        
+                        <div class="chart-bar" style="left: 252px; height: 30%;"></div>
+                        <div class="chart-value" style="left: 252px;">周五</div>
+                        
+                        <div class="chart-bar" style="left: 312px; height: 50%;"></div>
+                        <div class="chart-value" style="left: 312px;">周六</div>
+                        
+                        <div class="chart-bar" style="left: 372px; height: 20%;"></div>
+                        <div class="chart-value" style="left: 372px;">周日</div>
+                    </div>
+                    
+                    <div style="margin-top: 35px; display: flex; justify-content: space-between;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: 600; color: var(--primary-color);">76%</div>
+                            <div style="font-size: 14px; color: var(--text-secondary);">平均效率</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: 600; color: var(--primary-color);">+12%</div>
+                            <div style="font-size: 14px; color: var(--text-secondary);">周环比</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: 600; color: var(--primary-color);">90%</div>
+                            <div style="font-size: 14px; color: var(--text-secondary);">周二峰值</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 近期效率一览卡片 -->
+                <div class="card card-large">
+                    <div class="card-title">
+                        <span>近期效率一览</span>
+                        <div class="icon">
+                            <i class="material-icons-round">calendar_view_month</i>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <div class="contribution-grid">
+                            <!-- 月份标签 -->
+                            <div class="month-labels">
+                                <div>1月</div>
+                                <div>2月</div>
+                                <div>3月</div>
+                                <div>4月</div>
+                                <div>5月</div>
+                                <div>6月</div>
+                            </div>
+                            
+                            <!-- 星期标签 -->
+                            <div class="week-labels">
+                                <div>一</div>
+                                <div>三</div>
+                                <div>五</div>
+                                <div>日</div>
+                            </div>
+                            
+                            <!-- 贡献格子容器 -->
+                            <div class="contribution-cells">
+                                <!-- 使用JavaScript生成格子 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 统计数据 -->
+                        <div class="contribution-stats">
+                            <div class="contribution-stat">
+                                <div class="stat-value">78%</div>
+                                <div class="stat-label">平均效率</div>
+                            </div>
+                            <div class="contribution-stat">
+                                <div class="stat-value">23</div>
+                                <div class="stat-label">高效天数</div>
+                            </div>
+                            <div class="contribution-stat">
+                                <div class="stat-value">+15%</div>
+                                <div class="stat-label">月环比</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 未来安排卡片 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>未来安排</span>
+                        <div class="icon">
+                            <i class="material-icons-round">event_note</i>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <div style="padding: 12px; border-radius: 10px; background-color: rgba(88, 76, 228, 0.05); margin-bottom: 10px;">
+                            <div style="font-weight: 600; margin-bottom: 5px;">产品发布会</div>
+                            <div style="font-size: 14px; color: var(--text-secondary);">下周一，10:00 - 12:00</div>
+                        </div>
+                        <div style="padding: 12px; border-radius: 10px; background-color: rgba(88, 76, 228, 0.05); margin-bottom: 10px;">
+                            <div style="font-weight: 600; margin-bottom: 5px;">客户季度回访</div>
+                            <div style="font-size: 14px; color: var(--text-secondary);">下周三，14:00 - 16:00</div>
+                        </div>
+                        <div style="padding: 12px; border-radius: 10px; background-color: rgba(88, 76, 228, 0.05);">
+                            <div style="font-weight: 600; margin-bottom: 5px;">团队建设活动</div>
+                            <div style="font-size: 14px; color: var(--text-secondary);">下周五，全天</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 拖拽提示和重置按钮 -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; padding: 0 5px; margin-bottom: 10px;">
+                <div style="font-size: 14px; color: var(--text-secondary); display: flex; align-items: center;">
+                    <i class="material-icons-round" style="font-size: 18px; margin-right: 5px; opacity: 0.7;">drag_indicator</i>
+                    <span>拖拽卡片调整布局</span>
+                </div>
+                <div id="resetLayout" style="font-size: 14px; color: var(--primary-color); cursor: pointer; display: flex; align-items: center;">
+                    <i class="material-icons-round" style="font-size: 18px; margin-right: 5px;">refresh</i>
+                    <span>重置布局</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 生成基于时间的问候语
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            const userName = document.querySelector('.user-name').textContent || '用户';
+            let greeting = '';
+            
+            if (hour >= 5 && hour < 12) {
+                greeting = '早上好';
+            } else if (hour >= 12 && hour < 14) {
+                greeting = '中午好';
+            } else if (hour >= 14 && hour < 18) {
+                greeting = '下午好';
+            } else {
+                greeting = '晚上好';
+            }
+            
+            document.getElementById('greetingText').textContent = `${greeting}，${userName}`;
+        }
+        
+        // 跟踪上次请求时间
+        let lastFetchTime = 0;
+        let fetchInProgress = false;
+        
+        // 获取一言
+        function fetchHitokoto() {
+            // 检查是否正在请求中
+            if (fetchInProgress) {
+                return;
+            }
+            
+            // 检查时间间隔是否足够
+            const currentTime = Date.now();
+            if (currentTime - lastFetchTime < 500) { // 0.5秒间隔限制
+                console.log('请求过于频繁，请稍后再试');
+                return;
+            }
+            
+            // 更新最后请求时间
+            lastFetchTime = currentTime;
+            // 设置请求进行中标志
+            fetchInProgress = true;
+            
+            // 添加随机参数避免浏览器缓存
+            const timestamp = currentTime;
+            const randomParam = Math.floor(Math.random() * 1000000);
+            
+            // 获取当前内容元素
+            const hitokotoElement = document.getElementById('hitokoto');
+            // 保存当前内容（用于恢复）
+            const currentContent = hitokotoElement.innerHTML;
+            const refreshIcon = hitokotoElement.querySelector('.material-icons-round');
+            
+            // 添加旋转效果
+            if (refreshIcon) {
+                refreshIcon.classList.add('rotating');
+            }
+            
+            // 请求API
+            fetch(`https://v1.hitokoto.cn/?c=i&c=d&c=k&encode=json&t=${timestamp}-${randomParam}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络请求失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 更新UI
+                    updateHitokotoUI(data);
+                })
+                .catch(err => {
+                    console.error('获取一言失败:', err);
+                    
+                    // 尝试使用备用API，同样添加随机参数
+                    fetch(`https://international.v1.hitokoto.cn/?c=i&c=d&c=k&encode=json&t=${timestamp}-${randomParam}`)
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error('备用API请求失败');
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            updateHitokotoUI(data);
+                        })
+                        .catch(backupErr => {
+                            // 所有方法都失败，使用默认文本
+                            console.error('备用API也失败:', backupErr);
+                            updateHitokotoUI({
+                                hitokoto: '每一天都是新的开始',
+                                from: '',
+                                from_who: ''
+                            });
+                        });
+                })
+                .finally(() => {
+                    // 无论成功失败，都重置请求状态
+                    fetchInProgress = false;
+                    
+                    // 移除旋转效果
+                    if (refreshIcon) {
+                        refreshIcon.classList.remove('rotating');
+                    }
+                });
+        }
+
+        // 更新一言UI并添加刷新按钮
+        function updateHitokotoUI(data) {
+            const hitokotoElement = document.getElementById('hitokoto');
+            
+            // 先淡出原有内容
+            hitokotoElement.style.opacity = '0';
+            
+            // 短暂延迟后更新内容并淡入
+            setTimeout(() => {
+                // 创建一个包含一言内容的容器
+                hitokotoElement.innerHTML = `
+                    <div class="hitokoto-content">
+                        ${data.hitokoto}
+                        ${(data.from || data.from_who) ? 
+                          `<span style="opacity: 0.7; margin-left: 10px;">——${data.from || ''}${(data.from && data.from_who) ? ' - ' : ''}${data.from_who || ''}</span>` 
+                          : ''}
+                    </div>
+                `;
+                
+                // 淡入新内容
+                hitokotoElement.style.opacity = '1';
+            }, 300);
+        }
+        
+        // 添加动画样式
+        const styleElement = document.createElement('style');
+        styleElement.textContent = `
+            @keyframes rotate {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+            .rotating {
+                animation: rotate 1s linear infinite;
+            }
+        `;
+        document.head.appendChild(styleElement);
+        
+        // 页面加载时更新问候语和获取一言
+        document.addEventListener('DOMContentLoaded', function() {
+            updateGreeting();
+            
+            // 初始化一言模块
+            const hitokotoElement = document.getElementById('hitokoto');
+            
+            // 为一言添加点击事件
+            hitokotoElement.addEventListener('click', function() {
+                fetchHitokoto();
+            });
+            
+            // 直接获取一言，只执行一次动画
+            fetchHitokoto();
+            
+            // 图表动画
+            const bars = document.querySelectorAll('.chart-bar');
+            bars.forEach(bar => {
+                const height = bar.style.height;
+                bar.style.height = '0';
+                setTimeout(() => {
+                    bar.style.height = height;
+                }, 300);
+            });
+            
+            // 生成贡献图
+            const contributionCellsContainer = document.querySelector('.contribution-cells');
+            if (contributionCellsContainer) {
+                // 清空容器
+                contributionCellsContainer.innerHTML = '';
+                
+                // 改为生成168个格子 (7行 x 24列)，以适应更宽的卡片
+                for (let i = 0; i < 168; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'contribution-cell';
+                    
+                    // 随机生成效率值 (0-4)，然后映射到对应的颜色透明度
+                    const efficiency = Math.floor(Math.random() * 5);
+                    const opacity = 0.1 + (efficiency * 0.2); // 0.1, 0.3, 0.5, 0.7, 0.9
+                    
+                    cell.style.backgroundColor = `rgba(88, 76, 228, ${opacity})`;
+                    
+                    // 添加提示信息
+                    const date = new Date();
+                    date.setDate(date.getDate() - (168 - i));
+                    const dateStr = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+                    const efficiencyPercent = Math.round(opacity * 100);
+                    
+                    cell.setAttribute('title', `${dateStr}: ${efficiencyPercent}% 效率`);
+                    
+                    // 添加动画延迟，使它们按顺序显示
+                    cell.style.opacity = '0';
+                    cell.style.transform = 'scale(0.8)';
+                    cell.style.transition = 'all 0.3s ease';
+                    
+                    setTimeout(() => {
+                        cell.style.opacity = '1';
+                        cell.style.transform = 'scale(1)';
+                    }, i * 4); // 每个格子延迟4毫秒，减少总体动画时间
+                    
+                    contributionCellsContainer.appendChild(cell);
+                }
+            }
+            
+            // 根据侧边栏状态控制星期标记和分割线
+            const sidebar = document.querySelector('.sidebar');
+            const appContainer = document.querySelector('.app-container');
+            
+            // 初始状态检查
+            if (getComputedStyle(sidebar).width === '80px') {
+                appContainer.classList.add('sidebar-collapsed');
+                appContainer.classList.remove('sidebar-expanded');
+            } else {
+                appContainer.classList.add('sidebar-expanded');
+                appContainer.classList.remove('sidebar-collapsed');
+            }
+            
+            // 监听侧边栏hover事件
+            sidebar.addEventListener('mouseenter', function() {
+                appContainer.classList.add('sidebar-expanded');
+                appContainer.classList.remove('sidebar-collapsed');
+            });
+            
+            sidebar.addEventListener('mouseleave', function() {
+                appContainer.classList.remove('sidebar-expanded');
+                appContainer.classList.add('sidebar-collapsed');
+            });
+            
+            // 初始化拖拽功能
+            initSortable();
+        });
+
+        // 初始化拖拽功能
+        function initSortable() {
+            const gridElement = document.getElementById('dashboardGrid');
+            
+            // 存储初始状态的卡片顺序
+            const initialOrder = Array.from(gridElement.children).map(card => {
+                return card.querySelector('.card-title span').textContent;
+            });
+            
+            // 定义默认顺序（重置时使用的顺序）
+            const defaultOrder = [
+                '今日任务',
+                'AI智能建议',
+                '本周概览',
+                '本周效率分析',
+                '近期效率一览', // 交换位置：原来是"未来安排"
+                '未来安排'      // 交换位置：原来是"近期效率一览"
+            ];
+            
+            // 检查本地存储中是否有保存的顺序
+            let savedOrder = localStorage.getItem('dashboardCardOrder');
+            if (savedOrder) {
+                try {
+                    savedOrder = JSON.parse(savedOrder);
+                    reorderCards(gridElement, savedOrder);
+                } catch (e) {
+                    console.error('恢复卡片顺序失败:', e);
+                }
+            }
+            
+            // 初始化SortableJS
+            const sortable = new Sortable(gridElement, {
+                animation: 350, // 动画时长 (毫秒)
+                easing: "cubic-bezier(0.64, 0, 0.78, 1)", // 缓动函数
+                ghostClass: "sortable-ghost", // 拖拽目标的占位符类名
+                chosenClass: "sortable-chosen", // 被选中拖拽项的类名
+                dragClass: "sortable-drag", // 正在拖拽中的类名
+                handle: ".card-title", // 拖拽手柄
+                onEnd: function(evt) {
+                    // 保存新的顺序
+                    const newOrder = Array.from(gridElement.children).map(card => {
+                        return card.querySelector('.card-title span').textContent;
+                    });
+                    localStorage.setItem('dashboardCardOrder', JSON.stringify(newOrder));
+                    
+                    // 卡片放置动画
+                    const card = evt.item;
+                    card.style.transition = "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)";
+                    card.style.transform = "scale(1.03)";
+                    
+                    setTimeout(() => {
+                        card.style.transform = "scale(1)";
+                        setTimeout(() => {
+                            card.style.transition = "";
+                        }, 300);
+                    }, 100);
+                }
+            });
+            
+            // 重置布局按钮功能
+            document.getElementById('resetLayout').addEventListener('click', function() {
+                localStorage.removeItem('dashboardCardOrder');
+                
+                // 添加重置动画
+                const cards = gridElement.children;
+                Array.from(cards).forEach((card, index) => {
+                    card.style.transition = "transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease";
+                    card.style.transform = "scale(0.9)";
+                    card.style.opacity = "0.5";
+                    
+                    setTimeout(() => {
+                        card.style.transform = "scale(1)";
+                        card.style.opacity = "1";
+                    }, 300);
+                });
+                
+                // 重置卡片顺序，使用自定义的默认顺序
+                setTimeout(() => {
+                    reorderCards(gridElement, defaultOrder);
+                    
+                    // 重置后的弹回动画
+                    setTimeout(() => {
+                        Array.from(cards).forEach(card => {
+                            card.style.transition = "";
+                        });
+                    }, 500);
+                }, 500);
+            });
+        }
+        
+        // 根据保存的顺序重新排序卡片
+        function reorderCards(gridElement, order) {
+            const cards = Array.from(gridElement.children);
+            const currentOrder = cards.map(card => card.querySelector('.card-title span').textContent);
+            
+            // 如果顺序相同，则不需要重新排序
+            if (JSON.stringify(currentOrder) === JSON.stringify(order)) {
+                return;
+            }
+            
+            // 按顺序重新排列卡片
+            const orderedCards = [];
+            order.forEach(title => {
+                const card = cards.find(c => c.querySelector('.card-title span').textContent === title);
+                if (card) {
+                    orderedCards.push(card);
+                }
+            });
+            
+            // 清空容器并按新顺序添加卡片
+            const fragment = document.createDocumentFragment();
+            orderedCards.forEach(card => fragment.appendChild(card));
+            
+            gridElement.innerHTML = '';
+            gridElement.appendChild(fragment);
+        }
+
+        // 任务选中交互
+        document.querySelectorAll('.task-check').forEach(check => {
+            check.addEventListener('click', function() {
+                this.classList.toggle('checked');
+                
+                // 获取父元素
+                const taskItem = this.closest('.task-item');
+                const taskTitle = taskItem.querySelector('.task-title');
+                
+                // 如果任务被选中，添加删除线样式
+                if(this.classList.contains('checked')) {
+                    taskTitle.style.textDecoration = 'line-through';
+                    taskTitle.style.color = 'var(--text-secondary)';
+                } else {
+                    taskTitle.style.textDecoration = 'none';
+                    taskTitle.style.color = 'var(--text-color)';
+                }
+            });
+        });
+
+        // 导航项点击事件
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 移除所有active类
+                document.querySelectorAll('.nav-item').forEach(navItem => {
+                    navItem.classList.remove('active');
+                });
+                
+                // 为当前点击项添加active类
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

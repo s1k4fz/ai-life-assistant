@@ -1,0 +1,53 @@
+{
+  "workHabits": {
+    "workingHours": {
+      "start": "09:00",
+      "end": "17:00",
+      "daysOfWeek": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "energyPeaks": [
+      {
+        "id": "65621144-2f0c-400d-94ce-b18094d9fa6a",
+        "start": "09:00",
+        "end": "11:00",
+        "level": "medium"
+      }
+    ],
+    "focusPreferences": {
+      "duration": 65,
+      "breakTime": 20
+    },
+    "meetingPreferences": {
+      "preferredTimes": [
+        {
+          "id": "pref1",
+          "start": "10:00",
+          "end": "12:00"
+        },
+        {
+          "id": "pref2",
+          "start": "15:00",
+          "end": "17:00"
+        }
+      ],
+      "avoidTimes": [
+        {
+          "id": "avoid1",
+          "start": "09:00",
+          "end": "10:00"
+        },
+        {
+          "id": "avoid2",
+          "start": "12:00",
+          "end": "14:00"
+        }
+      ]
+    }
+  }
+}
